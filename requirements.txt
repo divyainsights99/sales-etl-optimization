@@ -1,0 +1,6 @@
+pandas
+SQLAlchemy
+pg8000
+python-dotenv
+matplotlib
+jupyter
