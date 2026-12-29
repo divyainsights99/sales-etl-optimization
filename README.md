@@ -3,10 +3,10 @@
 Python ETL pipeline that loads the Olist Brazilian e-commerce dataset (9 CSV files, ~100K orders)
 into a PostgreSQL star-style schema, followed by advanced SQL reports, query optimization and a Power BI dashboard.
 
-**Status:** Day 1 complete (data exploration notebook + schema + ETL + data quality checks). Reports, optimization and dashboard coming next.
+**Status:** Day 1 complete (exploration notebook, schema, ETL, quality checks). Day 2 complete (15 advanced SQL reports, 5 Power BI views). Optimization and dashboard coming next.
 
 ## Tech stack
-Python (pandas, SQLAlchemy, psycopg2) | PostgreSQL | Power BI
+Python (pandas, SQLAlchemy, pg8000) | PostgreSQL | Power BI
 
 ## Project structure
 ```
@@ -16,6 +16,11 @@ notebooks/            <- 01_data_exploration.ipynb: profiling and cleaning decis
 etl/etl.py            <- Extract, Transform, Load
 etl/quality_checks.py <- row-count and business-rule checks
 sql/schema.sql        <- tables, keys, constraints
+sql/reports.sql       <- 15 advanced reporting queries (Day 2)
+sql/views.sql         <- 5 views for Power BI (Day 2)
+etl/run_reports.py    <- runs every report and saves CSV files
+etl/create_views.py   <- creates the views
+reports/              <- CSV output of every report
 logs/                 <- etl.log
 ```
 
@@ -38,6 +43,45 @@ copy .env.example .env              # then edit .env with your PostgreSQL passwo
 python etl/etl.py
 python etl/quality_checks.py
 ```
+
+## Day 2: advanced SQL reporting
+15 queries in `sql/reports.sql`, each starting with the business question it answers.
+Techniques: CTEs, window functions (`LAG`, `DENSE_RANK`, `NTILE`, running `SUM() OVER`), `CASE`, `HAVING`, conditional aggregation (`FILTER`).
+
+| Area | Queries |
+|---|---|
+| Sales | Q01 monthly revenue and MoM growth, Q02 cumulative revenue, Q03 revenue by state, Q04 top 3 products per category, Q05 category Pareto (80/20) |
+| Customers | Q06 new vs repeat customers, Q07 RFM segmentation, Q08 top 10 customers by lifetime value |
+| Operations | Q09 delivery performance by state, Q10 monthly late-delivery rate, Q11 order status breakdown |
+| Satisfaction | Q12 late delivery vs review score, Q13 review score by category, Q14 busy sellers with low ratings |
+| Payments | Q15 payment methods and installments |
+
+**Business rules used everywhere:** revenue = item price (freight excluded); only delivered orders count as sales; trend queries use full months only (Jan 2017 to Aug 2018); "late" = delivered date after estimated date; real people are counted with `customer_unique_id`.
+
+### Key findings (all numbers in BRL, delivered orders)
+- Revenue from Jan 2017 to Aug 2018 was about 13.18 million. The peak month was Nov 2017 (987,765, +52.4% vs October); December fell 26.5%.
+- Sao Paulo (SP) brings 38.3% of revenue; SP, RJ and MG together bring 63.3%.
+- 18 of 74 categories generate 80% of revenue.
+- Only 3.0% of customers (2,801 of 93,358) ordered more than once, and they bring 5.5% of revenue. Retention is the biggest opportunity.
+- Late delivery hurts reviews badly: average score 4.29 when on time or early, 1.70 when 8 or more days late (79.2% of those orders get a 1 or 2 star review).
+- Delivery varies by state: Alagoas (AL) has 21.4% late orders and 24.5 days average delivery, against 4.5% and 8.8 days in SP.
+- The late-delivery rate peaked at 19.0% in March 2018.
+- 5 sellers with 100+ orders average below 3.5 stars; the lowest is 2.39 (107 orders) against an overall average of 4.09.
+- Credit cards are used in 75.2% of orders, with 3.5 installments on average.
+
+### How to run Day 2
+```bash
+python etl/create_views.py        # creates the 5 views
+python etl/run_reports.py         # runs all 15 reports, saves CSVs in reports/
+python etl/run_reports.py 1 7     # run only Q01 and Q07
+```
+In pgAdmin: open `sql/reports.sql` in the Query Tool, select ONE query and press F5.
+
+## Troubleshooting
+- `DLL load failed ... Application Control policy has blocked this file`: some Windows PCs block psycopg2's DLL.
+  This project uses the pure-Python driver **pg8000**, which has no DLL. `etl.py` also falls back to it automatically.
+- `password authentication failed`: check `DB_PASSWORD` in `.env`.
+- `database "sales_db" does not exist`: create an empty `sales_db` in pgAdmin first.
 
 ## Data cleaning decisions
 | Issue in raw data | Decision |
