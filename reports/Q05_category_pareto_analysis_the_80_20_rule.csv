@@ -1,0 +1,75 @@
+category,revenue,share_pct,cumulative_share_pct,pareto_group
+health_beauty,1233131.72,9.3,9.3,Top 80 percent group
+watches_gifts,1166176.98,8.8,18.1,Top 80 percent group
+bed_bath_table,1023434.76,7.7,25.9,Top 80 percent group
+sports_leisure,954852.55,7.2,33.1,Top 80 percent group
+computers_accessories,888724.61,6.7,39.8,Top 80 percent group
+furniture_decor,711927.69,5.4,45.2,Top 80 percent group
+housewares,615628.69,4.7,49.9,Top 80 percent group
+cool_stuff,610204.1,4.6,54.5,Top 80 percent group
+auto,578966.65,4.4,58.9,Top 80 percent group
+toys,471286.48,3.6,62.4,Top 80 percent group
+garden_tools,470495.28,3.6,66.0,Top 80 percent group
+baby,400421.84,3.0,69.0,Top 80 percent group
+perfumery,390144.65,3.0,72.0,Top 80 percent group
+telephony,309860.23,2.3,74.3,Top 80 percent group
+office_furniture,268154.31,2.0,76.3,Top 80 percent group
+stationery,223788.69,1.7,78.0,Top 80 percent group
+computers,218684.14,1.7,79.7,Top 80 percent group
+pet_shop,211695.64,1.6,81.3,Top 80 percent group
+musical_instruments,184315.74,1.4,82.7,Long tail
+small_appliances,182754.12,1.4,84.1,Long tail
+unknown,170726.63,1.3,85.4,Long tail
+electronics,155043.93,1.2,86.5,Long tail
+fashion_bags_accessories,149329.39,1.1,87.7,Long tail
+consoles_games,148003.37,1.1,88.8,Long tail
+construction_tools_construction,142108.49,1.1,89.9,Long tail
+luggage_accessories,138701.63,1.0,90.9,Long tail
+home_appliances_2,107953.95,0.8,91.7,Long tail
+home_construction,81407.57,0.6,92.3,Long tail
+home_appliances,78832.48,0.6,92.9,Long tail
+agro_industry_and_commerce,70566.1,0.5,93.5,Long tail
+furniture_living_room,67350.7,0.5,94.0,Long tail
+home_confort,58008.45,0.4,94.4,Long tail
+fixed_telephony,55315.21,0.4,94.8,Long tail
+air_conditioning,53323.56,0.4,95.2,Long tail
+audio,50570.6,0.4,95.6,Long tail
+small_appliances_home_oven_and_coffee,46589.56,0.4,96.0,Long tail
+kitchen_dining_laundry_garden_furniture,45531.98,0.3,96.3,Long tail
+books_general_interest,45302.15,0.3,96.7,Long tail
+construction_tools_lights,39957.0,0.3,97.0,Long tail
+construction_tools_safety,38773.22,0.3,97.3,Long tail
+industry_commerce_and_business,38498.81,0.3,97.5,Long tail
+food,28731.15,0.2,97.8,Long tail
+market_place,27795.77,0.2,98.0,Long tail
+costruction_tools_garden,25096.28,0.2,98.2,Long tail
+art,23657.3,0.2,98.3,Long tail
+fashion_shoes,23001.46,0.2,98.5,Long tail
+drinks,21529.84,0.2,98.7,Long tail
+signaling_and_security,21315.05,0.2,98.8,Long tail
+furniture_bedroom,19051.8,0.1,99.0,Long tail
+books_technical,18702.23,0.1,99.1,Long tail
+costruction_tools_tools,15903.95,0.1,99.2,Long tail
+food_drink,14942.88,0.1,99.4,Long tail
+fashion_male_clothing,10452.33,0.1,99.4,Long tail
+fashion_underwear_beach,9305.95,0.1,99.5,Long tail
+christmas_supplies,8737.84,0.1,99.6,Long tail
+tablets_printing_image,7528.41,0.1,99.6,Long tail
+cine_photo,6674.47,0.1,99.7,Long tail
+music,6034.35,0.0,99.7,Long tail
+dvds_blu_ray,4542.59,0.0,99.8,Long tail
+party_supplies,4465.19,0.0,99.8,Long tail
+books_imported,4418.86,0.0,99.8,Long tail
+furniture_mattress_and_upholstery,4323.38,0.0,99.9,Long tail
+portable_kitchen_food_preparers,3933.63,0.0,99.9,Long tail
+fashio_female_clothing,2634.94,0.0,99.9,Long tail
+fashion_sport,2094.52,0.0,99.9,Long tail
+la_cuisine,2054.99,0.0,99.9,Long tail
+arts_and_craftmanship,1814.01,0.0,100.0,Long tail
+diapers_and_hygiene,1500.79,0.0,100.0,Long tail
+pc_gamer,1306.95,0.0,100.0,Long tail
+flowers,1110.04,0.0,100.0,Long tail
+home_comfort_2,760.27,0.0,100.0,Long tail
+cds_dvds_musicals,730.0,0.0,100.0,Long tail
+fashion_childrens_clothes,519.95,0.0,100.0,Long tail
+security_and_services,283.29,0.0,100.0,Long tail

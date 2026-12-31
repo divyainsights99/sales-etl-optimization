@@ -1,0 +1,16 @@
+category,reviewed_orders,avg_review_score,low_score_pct
+office_furniture,1263,3.62,22.6
+audio,347,3.83,21.9
+home_confort,395,3.86,19.2
+fixed_telephony,214,3.9,18.7
+unknown,1439,3.91,19.9
+bed_bath_table,9313,3.97,16.6
+home_construction,487,3.97,17.7
+telephony,4168,4.0,15.5
+furniture_decor,6398,4.01,16.6
+furniture_living_room,417,4.03,15.3
+air_conditioning,249,4.03,16.5
+computers_accessories,6649,4.03,16.0
+art,200,4.03,16.0
+market_place,278,4.03,13.7
+baby,2861,4.04,16.0

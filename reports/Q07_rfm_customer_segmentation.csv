@@ -1,0 +1,7 @@
+segment,customers,customers_pct,avg_recency_days,avg_orders,avg_spend,total_revenue
+New high-value,22287,23.9,113.0,1.0,231.64,5162586.53
+Lost high-value,22048,23.6,365.0,1.0,233.7,5152557.83
+Lost low-value,23374,25.0,365.0,1.0,47.22,1103695.61
+New low-value,22848,24.5,112.0,1.0,47.02,1074249.39
+Champions,1543,1.7,113.0,2.14,264.28,407784.96
+Repeat - slipping away,1258,1.3,353.0,2.08,254.87,320623.79
