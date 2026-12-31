@@ -3,7 +3,7 @@
 Python ETL pipeline that loads the Olist Brazilian e-commerce dataset (9 CSV files, ~100K orders)
 into a PostgreSQL star-style schema, followed by advanced SQL reports, query optimization and a Power BI dashboard.
 
-**Status:** Day 1 complete (exploration notebook, schema, ETL, quality checks). Day 2 complete (15 advanced SQL reports, 5 Power BI views). Optimization and dashboard coming next.
+**Status:** Day 1 complete (exploration notebook, schema, ETL, quality checks). Day 2 complete (15 advanced SQL reports, 5 Power BI views). Day 3 complete (query optimization with measured before/after timings). Dashboard coming next.
 
 ## Tech stack
 Python (pandas, SQLAlchemy, pg8000) | PostgreSQL | Power BI
@@ -18,6 +18,8 @@ etl/quality_checks.py <- row-count and business-rule checks
 sql/schema.sql        <- tables, keys, constraints
 sql/reports.sql       <- 15 advanced reporting queries (Day 2)
 sql/views.sql         <- 5 views for Power BI (Day 2)
+sql/optimization.sql  <- indexes and materialized views (Day 3)
+etl/benchmark.py      <- measures every query before and after optimization (Day 3)
 etl/run_reports.py    <- runs every report and saves CSV files
 etl/create_views.py   <- creates the views
 reports/              <- CSV output of every report
@@ -39,7 +41,7 @@ python -m venv .venv
 .venv\Scripts\activate              # Windows  (Mac/Linux: source .venv/bin/activate)
 pip install -r requirements.txt
 copy .env.example .env              # then edit .env with your PostgreSQL password
-# create an empty database named sales_db in pgAdmin (or: createdb sales_db)
+# create an empty database in pgAdmin (any name, for example ecommerce_db) and put that name in DB_NAME in .env
 python etl/etl.py
 python etl/quality_checks.py
 ```
@@ -77,11 +79,46 @@ python etl/run_reports.py 1 7     # run only Q01 and Q07
 ```
 In pgAdmin: open `sql/reports.sql` in the Query Tool, select ONE query and press F5.
 
+## Day 3: query optimization (measured, not guessed)
+**Method.** Day 1 created only primary keys. PostgreSQL indexes primary keys automatically but not foreign-key columns, so that is the baseline.
+`etl/benchmark.py` runs each test query with `EXPLAIN ANALYZE` (median of 7 runs, warm cache), applies one optimization, measures again,
+and checks that rewritten queries and materialized views return exactly the same result as the original.
+All numbers below were measured on my laptop with the real data (99,441 orders, 112,650 order items).
+
+| Case | Query | Optimization | Before (ms) | After (ms) | Speedup |
+|---|---|---|---|---|---|
+| B01 | Revenue of one month | Composite index (status, date) | 246.2 | 53.8 | 4.6x |
+| B02 | Revenue of one day | Same index | 230.4 | 49.0 | 4.7x |
+| B03 | One day, filter written with EXTRACT() | Rewrite as a date range | 224.5 | 57.5 | 3.9x |
+| B04 | All orders of one customer | Indexes on customer_unique_id and customer_id | 53.7 | 0.26 | 206x |
+| B05 | Reviews of one order | Index on reviews(order_id) | 19.6 | 0.02 | 978x |
+| B06 | Sales of the best-selling product | Index on items(product_id) | 19.0 | 0.61 | 31x |
+| B07 | Busiest seller: revenue and rating | Indexes on seller_id and review order_id | 310.4 | 241.4 | 1.3x |
+| B08 | Whole-table delivery vs review report | Index on reviews(order_id) | 835.1 | 959.6 | 0.9x (no gain) |
+| B09 | Dashboard: monthly sales view | Materialized view | 1,833.4 | 0.01 | stored result |
+| B10 | Dashboard: state performance view | Materialized view | 1,776.0 | 0.04 | stored result |
+
+### What I learned
+- **Lookups gain the most.** Finding one customer, order or product changed from a full table scan to a direct index lookup: tens of milliseconds became a fraction of a millisecond.
+- **Materialized views make dashboard queries almost instant**, because the answer is stored. The cost: they must be refreshed after each data load.
+- **A function on a column blocks the index.** The EXTRACT() filter could not use the index; the equivalent date-range filter could, and the result was identical.
+- **Indexes do not help every query.** The whole-table report (B08) did not improve (it was slightly slower, within normal variation), and B07 improved only a little. Every index also costs storage and slows down inserts, so I add only the ones a real query needs.
+- **Timings vary a little between runs**, especially for very small values, so only large differences should be trusted.
+
+### How to run Day 3
+```bash
+python etl/benchmark.py                  # real data; leaves your database in the optimized state
+python etl/benchmark.py --scale 10       # optional: builds a synthetic 10x copy (schema bench) and benchmarks it
+python etl/benchmark.py --cases B04,B09  # only some cases
+python etl/benchmark.py --reset          # back to the Day 1 baseline
+```
+Or apply the final set directly in pgAdmin with `sql/optimization.sql` (safe to re-run). Results are saved in `reports/benchmark_x1.csv` and `.md`.
+
 ## Troubleshooting
 - `DLL load failed ... Application Control policy has blocked this file`: some Windows PCs block psycopg2's DLL.
   This project uses the pure-Python driver **pg8000**, which has no DLL. `etl.py` also falls back to it automatically.
 - `password authentication failed`: check `DB_PASSWORD` in `.env`.
-- `database "sales_db" does not exist`: create an empty `sales_db` in pgAdmin first.
+- `database "..." does not exist`: create an empty database in pgAdmin first, and make sure `DB_NAME` in `.env` has the same name.
 
 ## Data cleaning decisions
 | Issue in raw data | Decision |
@@ -92,6 +129,10 @@ In pgAdmin: open `sql/reports.sql` in the Query Tool, select ONE query and press
 | `review_id` is not unique (814 repeats) | Primary key is `(review_id, order_id)` |
 | Delivery dates empty for cancelled/undelivered orders | Kept as NULL (meaningful) |
 | 775 orders have no items, 1 order has no payment | Kept; reported as warnings by the quality checks |
+
+## Dataset
+[Brazilian E-Commerce Public Dataset by Olist](https://www.kaggle.com/datasets/olistbr/brazilian-ecommerce) (CC BY-NC-SA 4.0)
+checks |
 
 ## Dataset
 [Brazilian E-Commerce Public Dataset by Olist](https://www.kaggle.com/datasets/olistbr/brazilian-ecommerce) (CC BY-NC-SA 4.0)
